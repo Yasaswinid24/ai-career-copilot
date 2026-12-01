@@ -91,6 +91,21 @@ The `run.py` menu shows data freshness and due follow-ups, then offers: full pip
 | `POST /api/pipeline/scrape`, `POST /api/pipeline/full`, `GET /api/pipeline/status` | Run the pipeline from the browser |
 | `GET /auth/login`, `/auth/callback`, `/auth/me`, `/auth/logout` | Google sign-in |
 
+## Frontend (Next.js)
+
+The dashboard lives in `frontend/` (Next.js App Router, React, TypeScript, Tailwind). It has three pages: Jobs, Tracker and Learning. The original single-file dashboard is still at `/dashboard.html` as a fallback.
+
+```bash
+# development: two terminals
+uvicorn src.api:app --reload                 # API on :8000
+cd frontend && npm install && npm run dev    # UI on :3000, proxies /api and /auth to :8000
+
+# production: build once, FastAPI serves frontend/out at "/"
+cd frontend && npm ci && npm run build
+```
+
+On Render, use the build command `pip install -r requirements.txt && cd frontend && npm ci && npm run build`. Edit `frontend/src/data/learning.ts` to update the Learning page.
+
 ## Deployment
 The FastAPI app is deployed on Render. Set the environment variables above in the service settings. `runtime.txt` pins the Python version, and `.devcontainer/` provides a ready-to-use GitHub Codespaces setup.
 

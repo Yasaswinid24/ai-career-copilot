@@ -650,9 +650,16 @@ Output only the subject line."""
 # ── Serve dashboard ───────────────────────────────────────────────────────────
 from fastapi.responses import FileResponse
 
-@app.get("/")
-def serve_root():
-    return FileResponse("dashboard.html")
+# The Next.js frontend is built into frontend/out (see README). When that
+# folder exists it is mounted at "/" at the very bottom of this file; the old
+# single-file dashboard stays reachable at /dashboard.html as a fallback.
+FRONTEND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "frontend", "out")
+HAS_FRONTEND = os.path.isdir(FRONTEND_DIR)
+
+if not HAS_FRONTEND:
+    @app.get("/")
+    def serve_root():
+        return FileResponse("dashboard.html")
 
 @app.get("/dashboard.html")
 def serve_dashboard():
@@ -844,3 +851,9 @@ def get_pipeline_status():
         "scrape": _pipeline_state["scrape"],
         "full":   _pipeline_state["full"],
     }
+
+
+# ── Serve the Next.js export ──────────────────────────────────────────────────
+# Must stay LAST: a mount at "/" matches every path that no route above took.
+if HAS_FRONTEND:
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
